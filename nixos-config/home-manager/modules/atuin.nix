@@ -5,13 +5,16 @@
     enableZshIntegration = true;
     # Задача 058: постоянные номера всех результатов и выбор многозначного номера.
     package = pkgs.atuin.overrideAttrs (old: {
-      patches = (old.patches or [ ]) ++ [ ../../packages/atuin-numbered-history.patch ];
+      patches = (old.patches or [ ]) ++ [
+        ../../packages/atuin-numbered-history.patch
+        ../../packages/atuin-direct-number.patch
+      ];
     });
     settings = {
       sync_address = "https://api.atuin.sh";
       sync_frequency = "10m";
       search_mode = "fuzzy";
-      # Задача 058: поиск сразу принимает текст, Esc включает выбор Vim.
+      # Задача 062: цифры выбирают номер; Esc включает буквальный поиск цифр.
       keymap_mode = "vim-insert";
       enter_accept = true;
       exit_mode = "return-original";
