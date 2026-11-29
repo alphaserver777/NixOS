@@ -39,6 +39,9 @@ if count != 2:
     raise RuntimeError("Изменилась структура виджета раскладки DMS")
 layout_path.write_text(layout_text)
 replace("Services/PopoutService.qml", "    property var controlCenterPopout: null", "    property var cosmicCenter: null\n    property var controlCenterPopout: null")
+# Задача 063: яркость первой в разделе экранов и в штатных настройках DMS.
+replace("Modules/Settings/DisplayConfigTab.qml", "            IncludeWarningBox {",
+        "            DisplayBrightness { width: parent.width }\n\n            IncludeWarningBox {")
 replace("Modules/DankBar/DankBarContent.qml",
         "isActive: PopoutService.controlCenterLoader?.item ? PopoutService.controlCenterLoader?.item.shouldBeVisible : false",
         "isActive: PopoutService.cosmicCenter ? PopoutService.cosmicCenter.shouldBeVisible : false")

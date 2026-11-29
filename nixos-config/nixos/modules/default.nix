@@ -23,6 +23,7 @@
     ./amneziavpn.nix
     ./power.nix
     ./displayManager.nix
+    ./display-brightness.nix
     ./syncthing.nix
     ./docker.nix
     ./udisks.nix
