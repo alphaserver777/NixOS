@@ -53,17 +53,34 @@ StyledRect {
                 required property var modelData
                 width: content.width
                 spacing: Theme.spacingXS
-                StyledText {
+                Row {
                     width: parent.width
-                    text: modelData.class === "backlight" ? "Встроенный экран" :
-                        modelData.name.replace(/^ddc:/, "Монитор ")
-                    font.pixelSize: Theme.fontSizeMedium
-                    color: Theme.surfaceText
-                    elide: Text.ElideRight
+                    spacing: Theme.spacingS
+                    StyledText {
+                        width: parent.width - currentValue.width - Theme.spacingS
+                        text: modelData.class === "backlight" ? "Встроенный экран" :
+                            modelData.name.replace(/^ddc:/, "Монитор ")
+                        font.pixelSize: Theme.fontSizeMedium
+                        color: Theme.surfaceText
+                        elide: Text.ElideRight
+                    }
+                    StyledText {
+                        id: currentValue
+                        text: {
+                            DisplayService.brightnessVersion;
+                            const value = Math.round(DisplayService.getDeviceBrightness(modelData.name));
+                            const unit = DisplayService.brightnessUnit(modelData);
+                            return unit ? value + unit : value + " / " + DisplayService.brightnessMaximum(modelData);
+                        }
+                        font.pixelSize: Theme.fontSizeMedium
+                        color: Theme.primary
+                    }
                 }
                 BrightnessSliderRow {
                     width: parent.width
                     deviceName: modelData.name
+                    sliderTrackColor: Theme.outline
+                    sliderTrackOpacity: 0.5
                 }
             }
         }
