@@ -1,0 +1,204 @@
+--- a/crates/atuin/src/command/client/search/interactive.rs
++++ b/crates/atuin/src/command/client/search/interactive.rs
+@@ -129,6 +129,7 @@
+     tab_index: usize,
+     pending_vim_key: Option<char>,
+     number_input: String,
++    literal_digits: bool,
+     original_input_empty: bool,
+
+     pub inspecting_state: InspectingState,
+@@ -316,13 +317,20 @@
+             return InputAction::Continue;
+         };
+
+-        // Stable result numbers are entered only in normal mode. Search digits
+-        // in insert mode remain ordinary query text, and inspector keys are unchanged.
+-        if self.tab_index == 0 && self.keymap_mode == KeymapMode::VimNormal
++        // Result numbers work immediately. Escape toggles literal digits in the
++        // query; letters, pasted text and inspector keys keep their normal behavior.
++        if self.tab_index == 0
++            && matches!(self.keymap_mode, KeymapMode::VimInsert | KeymapMode::VimNormal)
+             && !self.prefix && self.pending_vim_key.is_none() && !single.ctrl && !single.alt && !single.super_key
+         {
+             match single.code {
+-                KeyCodeValue::Char(c) if c.is_ascii_digit() => {
++                KeyCodeValue::Esc => {
++                    self.number_input.clear();
++                    self.literal_digits = !self.literal_digits;
++                    self.keymap_mode = KeymapMode::VimInsert;
++                    return InputAction::Continue;
++                }
++                KeyCodeValue::Char(c) if c.is_ascii_digit() && !self.literal_digits => {
+                     self.number_input.push(c);
+                     if let Some(index) = self.numbered_index() {
+                         self.results_state.select(index);
+@@ -335,10 +343,6 @@
+                     if let Some(index) = self.numbered_index() {
+                         self.results_state.select(index);
+                     }
+-                    return InputAction::Continue;
+-                }
+-                KeyCodeValue::Esc if !self.number_input.is_empty() => {
+-                    self.number_input.clear();
+                     return InputAction::Continue;
+                 }
+                 KeyCodeValue::Enter | KeyCodeValue::Tab if !self.number_input.is_empty() => {
+@@ -1161,9 +1165,11 @@
+         if self.tab_index == 0 {
+             let help = if !self.number_input.is_empty() {
+                 let status = if self.numbered_index().is_some() { "" } else { " (нет строки)" };
+-                format!("№ {}{} · Enter: выполнить · Tab: правка · Esc: сброс", self.number_input, status)
++                format!("№ {}{} · Enter: выполнить · Tab: правка · Esc: искать цифры", self.number_input, status)
++            } else if self.literal_digits {
++                "Поиск цифр · Esc: выбор номера · Enter: выполнить · Tab: правка · Ctrl+C: отмена".to_owned()
+             } else {
+-                "Esc → номер → Enter: выполнить · Tab: правка · Ctrl+C: отмена".to_owned()
++                "Номер → Enter: выполнить · Tab: правка · Esc: искать цифры · Ctrl+C: отмена".to_owned()
+             };
+             return Paragraph::new(help)
+                 .style(Style::from_crossterm(theme.as_style(Meaning::Annotation)))
+@@ -1850,6 +1856,7 @@
+         prefix: false,
+         pending_vim_key: None,
+         number_input: String::new(),
++        literal_digits: false,
+         original_input_empty: original_query.is_empty(),
+     };
+
+@@ -2307,6 +2314,7 @@
+             tab_index: 0,
+             pending_vim_key: None,
+             number_input: String::new(),
++            literal_digits: false,
+             original_input_empty: false,
+             inspecting_state: InspectingState {
+                 current: None,
+@@ -2363,6 +2371,7 @@
+             tab_index: 0,
+             pending_vim_key: None,
+             number_input: String::new(),
++            literal_digits: false,
+             original_input_empty: false,
+             inspecting_state: InspectingState {
+                 current: None,
+@@ -2483,6 +2492,7 @@
+             tab_index: 0,
+             pending_vim_key: None,
+             number_input: String::new(),
++            literal_digits: false,
+             original_input_empty: false,
+             inspecting_state: InspectingState {
+                 current: None,
+@@ -2543,6 +2553,7 @@
+             tab_index: 0,
+             pending_vim_key: None,
+             number_input: String::new(),
++            literal_digits: false,
+             original_input_empty: false,
+             inspecting_state: InspectingState {
+                 current: None,
+@@ -2599,6 +2610,7 @@
+             tab_index: 0,
+             pending_vim_key: None,
+             number_input: String::new(),
++            literal_digits: false,
+             original_input_empty: false,
+             inspecting_state: InspectingState {
+                 current: None,
+@@ -2651,6 +2663,7 @@
+             tab_index: 0,
+             pending_vim_key: None,
+             number_input: String::new(),
++            literal_digits: false,
+             original_input_empty: false,
+             inspecting_state: InspectingState {
+                 current: None,
+@@ -2712,6 +2725,7 @@
+             tab_index: 0,
+             pending_vim_key: None,
+             number_input: String::new(),
++            literal_digits: false,
+             original_input_empty: false,
+             inspecting_state: InspectingState {
+                 current: None,
+@@ -2774,6 +2788,7 @@
+             tab_index: 0,
+             pending_vim_key: None,
+             number_input: String::new(),
++            literal_digits: false,
+             original_input_empty: false,
+             inspecting_state: InspectingState {
+                 current: None,
+@@ -3154,6 +3169,7 @@
+             tab_index: 0,
+             pending_vim_key: None,
+             number_input: String::new(),
++            literal_digits: false,
+             original_input_empty: false,
+             inspecting_state: InspectingState {
+                 current: None,
+@@ -3186,7 +3202,7 @@
+     }
+     fn numbered_test_state() -> State {
+         let mut state = make_executor_state(200, 50);
+-        state.keymap_mode = KeymapMode::VimNormal;
++        state.keymap_mode = KeymapMode::VimInsert;
+         state
+     }
+
+@@ -3234,13 +3250,52 @@
+     }
+
+     #[test]
+-    fn numbered_insert_mode_keeps_digits_in_search_query() {
++    fn numbered_escape_keeps_digits_in_search_query() {
+         use ratatui::crossterm::event::KeyCode;
+         let mut state = numbered_test_state();
+-        state.keymap_mode = KeymapMode::VimInsert;
++        numbered_key(&mut state, KeyCode::Esc);
++        assert!(state.literal_digits);
++        assert_eq!(state.keymap_mode, KeymapMode::VimInsert);
+         for digit in "123".chars() { numbered_key(&mut state, KeyCode::Char(digit)); }
+         assert_eq!(state.search.input.as_str(), "123");
+         assert!(state.number_input.is_empty());
+     }
+
++    #[test]
++    fn numbered_escape_returns_to_selection_and_preserves_query() {
++        use ratatui::crossterm::event::KeyCode;
++        let mut state = numbered_test_state();
++        numbered_key(&mut state, KeyCode::Esc);
++        for digit in "123".chars() { numbered_key(&mut state, KeyCode::Char(digit)); }
++        numbered_key(&mut state, KeyCode::Esc);
++        assert!(!state.literal_digits);
++        for digit in "12".chars() { numbered_key(&mut state, KeyCode::Char(digit)); }
++        assert_eq!(state.search.input.as_str(), "123");
++        assert!(matches!(numbered_key(&mut state, KeyCode::Tab), super::InputAction::Accept(11)));
++        assert!(!state.accept);
++    }
++
++    #[test]
++    fn numbered_escape_discards_pending_number_before_search() {
++        use ratatui::crossterm::event::KeyCode;
++        let mut state = numbered_test_state();
++        for digit in "12".chars() { numbered_key(&mut state, KeyCode::Char(digit)); }
++        numbered_key(&mut state, KeyCode::Esc);
++        assert!(state.number_input.is_empty());
++        numbered_key(&mut state, KeyCode::Char('8'));
++        assert_eq!(state.search.input.as_str(), "8");
++        assert!(state.number_input.is_empty());
++    }
++
++    #[test]
++    fn numbered_letters_and_paste_remain_query_text() {
++        use ratatui::crossterm::event::KeyCode;
++        let mut state = numbered_test_state();
++        for letter in "git".chars() { numbered_key(&mut state, KeyCode::Char(letter)); }
++        state.handle_paste_input("123");
++        assert_eq!(state.search.input.as_str(), "git123");
++        assert!(state.number_input.is_empty());
++        assert!(!state.literal_digits);
++    }
++
+ }
