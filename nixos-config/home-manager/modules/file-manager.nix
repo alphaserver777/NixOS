@@ -7,13 +7,15 @@ let
     # Задача 038: UnRAR имеет собственную несвободную лицензию.
     config.allowUnfree = true;
   };
-  doublecmd = newer.callPackage ../../packages/doublecmd.nix { };
+  additions = newer.callPackage ../../packages/doublecmd-plugins.nix { };
+  doublecmd = newer.callPackage ../../packages/doublecmd.nix { productivity = additions; };
   python = pkgs.python3.withPackages (packages: [ packages.dbus-next ]);
   bridge = pkgs.writeShellScript "doublecmd-file-manager" ''
     exec ${python}/bin/python3 ${./doublecmd-file-manager.py} ${doublecmd}/bin/doublecmd ${pkgs.systemd}/bin/systemd-run
   '';
 in {
   home.packages = [ doublecmd ];
+  xdg.configFile."doublecmd/Памятка.md".source = ./doublecmd-guide.md;
   # Список обработчиков остаётся изменяемым приложениями. Задаём только
   # папки, сохраняя выбранный браузер, просмотр изображений и другие записи.
   home.activation.doubleCommanderDefault = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
