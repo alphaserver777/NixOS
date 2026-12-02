@@ -37,7 +37,7 @@ class MigrationTest(unittest.TestCase):
             </doublecmd>''')
         (self.config / "shortcuts.scf").write_text('''<doublecmd><Hotkeys Version="71"><Form Name="Main">
             <Hotkey><Shortcut>F5</Shortcut><Command>cm_Copy</Command></Hotkey>
-            <Hotkey><Shortcut>Ctrl+Alt+D</Shortcut><Command>cm_UserMenu</Command></Hotkey>
+            <Hotkey><Shortcut>Ctrl+Shift+9</Shortcut><Command>cm_UserMenu</Command></Hotkey>
             </Form></Hotkeys></doublecmd>''')
         (self.config / "multiarc.ini").write_text("[7Z]\nArchiver=/old/7z\nEnabled=1\n[Custom]\nArchiver=/personal/archiver\n")
         self.state = self.root / "state"
@@ -54,8 +54,10 @@ class MigrationTest(unittest.TestCase):
         self.assertIn("Личный вид", [p.findtext("Name") for p in root.findall("ColumnsSets/ColumnsSet")])
         keys = ET.parse(self.config / "shortcuts.scf").getroot()
         self.assertEqual(keys.findtext(".//Hotkey[Shortcut='F5']/Command"), "cm_Copy")
-        self.assertEqual(keys.findtext(".//Hotkey[Shortcut='Ctrl+Alt+D']/Command"), "cm_UserMenu")
-        self.assertEqual(report["skippedShortcuts"], ["Ctrl+Alt+D"])
+        self.assertEqual(keys.findtext(".//Hotkey[Shortcut='Ctrl+Shift+9']/Command"), "cm_UserMenu")
+        self.assertEqual(report["skippedShortcuts"], ["Ctrl+Shift+9"])
+        self.assertEqual(keys.findtext(".//Hotkey[Shortcut='Ctrl+Shift+0']/Param"), "columnset=Личный вид")
+        self.assertEqual(root.findtext("Lua/PathToLibrary"), str(self.defaults.parent / "liblua.so.5.2"))
         for name, contents in originals.items():
             self.assertEqual((Path(report["backup"]) / name).read_bytes(), contents)
         self.assertIn("Archiver=/personal/archiver", (self.config / "multiarc.ini").read_text())

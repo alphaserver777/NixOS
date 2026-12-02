@@ -95,6 +95,8 @@ def migrate(config, defaults, plugins, sevenzip, state):
         set_text(root, "Behaviours/DateTimeFormat", "dd.mm.yyyy hh:nn")
         set_text(root, "QuickSearch/MatchBeginning", "False")
         set_text(root, "QuickSearch/MatchEnding", "False")
+        if root.findtext("Lua/PathToLibrary", "") in ["", "liblua5.1.so.0"]:
+            set_text(root, "Lua/PathToLibrary", str(defaults.parent / "liblua.so.5.2"))
 
     base = plugins / "lib/doublecmd/plugins"
     image = '(EXT="PNG")|(EXT="JPG")|(EXT="JPEG")|(EXT="WEBP")|(EXT="GIF")|(EXT="BMP")|(EXT="TIFF")|(EXT="TIF")|(EXT="SVG")'
@@ -125,14 +127,14 @@ def migrate(config, defaults, plugins, sevenzip, state):
     names = ("Имя", "[DC().GETFILENAME{}]", 300)
     date = ("Изменён", "[DC().GETFILETIME{}]", 140)
     size = ("Размер", "[DC().GETFILESIZE{}]", 85)
-    column_set(root, "По датам", [names, date, ("Дней", "[agewdx().Age{days}]", 55),
-                                  ("Сегодня", "[agewdx().Today{}]", 65), size])
-    column_set(root, "Документы", [names, date, ("Автор", "[exiftoolwdx_c().Author{}]", 140),
-                                    ("Страниц", "[exiftoolwdx_c().Page Count{}]", 65), size])
+    column_set(root, "По датам", [names, date, ("Дней", "[Plugin(agewdx).Age{days}]", 55),
+                                  ("Сегодня", "[Plugin(agewdx).Today{}]", 65), size])
+    column_set(root, "Документы", [names, date, ("Автор", "[Plugin(exiftoolwdx_c).Author{}]", 140),
+                                    ("Страниц", "[Plugin(exiftoolwdx_c).Page Count{}]", 65), size])
     column_set(root, "Мультимедиа", [names,
-        ("Длительность", "[mediainfo_crap().General: Duration, HH:MM:SS{}]", 110),
-        ("Разрешение", "[mediainfo_crap().Video: Resolution{}]", 110),
-        ("Формат", "[mediainfo_crap().General: Format{}]", 90), size])
+        ("Длительность", "[Plugin(mediainfo_crap).General: Duration, HH:MM:SS{}]", 110),
+        ("Разрешение", "[Plugin(mediainfo_crap).Video: Resolution{}]", 110),
+        ("Формат", "[Plugin(mediainfo_crap).General: Format{}]", 90), size])
 
     shortcut_root = trees[1].getroot()
     hotkeys = shortcut_root.find("Hotkeys")
@@ -142,10 +144,11 @@ def migrate(config, defaults, plugins, sevenzip, state):
     if main is None:
         main = ET.SubElement(hotkeys, "Form", {"Name": "Main"})
     conflicts = []
-    bindings = [(f"Ctrl+Alt+{i}", "cm_ColumnsView", [f"columnset={name}"])
+    bindings = [(f"Ctrl+Shift+{i}", "cm_ColumnsView", [f"columnset={name}"])
                 for i, name in enumerate(["По датам", "Документы", "Мультимедиа"], 1)]
-    bindings += [("Ctrl+Alt+0", "cm_ColumnsView", []),
-                 ("Ctrl+Alt+D", "cm_UniversalSingleDirectSort",
+    default_columns = root.findtext("ColumnsSets/ColumnsSet/Name", "Default")
+    bindings += [("Ctrl+Shift+0", "cm_ColumnsView", [f"columnset={default_columns}"]),
+                 ("Ctrl+Shift+9", "cm_UniversalSingleDirectSort",
                   ["panel=active", "column=datetime", "order=descending"])]
     for key, command, parameters in bindings:
         existing = next((h for h in main if h.findtext("Shortcut") == key), None)
