@@ -14,6 +14,65 @@ def replace(path, before, after):
     target.write_text(source.replace(before, after))
 
 
+# Задача 065: вкладки приложений в общей памятке DMS.
+keybinds_content = "Modals/KeybindsContent.qml"
+replace(keybinds_content, "import qs.Widgets\n",
+        'import qs.Widgets\nimport "KeybindReference.js" as Reference\n')
+replace(keybinds_content, "    Keys.onPressed: event => {\n",
+        """    Keys.onPressed: event => {
+        const tabKey = event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab;
+        if (tabKey && (event.modifiers & Qt.ControlModifier)) {
+            const backwards = event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier);
+            const count = Reference.tabs.length;
+            referenceTabs.currentIndex = (referenceTabs.currentIndex + (backwards ? -1 : 1) + count) % count;
+            event.accepted = true;
+            return;
+        }
+""")
+replace(keybinds_content, 'text: KeybindsService.cheatsheet.title || I18n.tr("Keybinds")',
+        'text: I18n.tr("Keybinds")')
+replace(keybinds_content, "        RowLayout {\n            width: parent.width",
+        "        RowLayout {\n            id: header\n            width: parent.width")
+replace(keybinds_content, "                onTextEdited: searchDebounce.restart()\n",
+        '                placeholderText: "Поиск во вкладке"\n')
+replace(keybinds_content, """        Timer {
+            id: searchDebounce
+            interval: 50
+            repeat: false
+            onTriggered: {
+                mainFlickable.categories = mainFlickable.generateCategories(searchField.text);
+            }
+        }
+""", """        DankTabBar {
+            id: referenceTabs
+            width: parent.width
+            tabHeight: 34
+            showIcons: false
+            nextFocusTarget: searchField
+            model: Reference.tabs
+            onTabClicked: index => currentIndex = index
+        }
+""")
+replace(keybinds_content, "height: parent.height - parent.spacing - 40",
+        "height: Math.max(0, parent.height - header.height - referenceTabs.height - 2 * parent.spacing)")
+replace(keybinds_content, "            property var rawBinds: KeybindsService.cheatsheet.binds || {}",
+        """            property var rawBinds: Reference.tabs[referenceTabs.currentIndex].binds ?? KeybindsService.cheatsheet.binds ?? ({})
+            onRawBindsChanged: contentY = 0
+""")
+replace(keybinds_content, '            property var categories: generateCategories("")',
+        '            property var categories: generateCategories(searchField.text)')
+replace(keybinds_content, """            Row {
+                id: rowLayout""", """            StyledText {
+                visible: searchField.text.trim().length > 0 && mainFlickable.categoryKeys.length === 0
+                text: "Ничего не найдено"
+                color: Theme.surfaceText
+                opacity: 0.7
+            }
+
+            Row {
+                id: rowLayout""")
+
+
 replace("DMSShell.qml", "    DesktopWidgetLayer {}", "    CosmicCenter {}\n    KeyboardLayoutOSD {}\n\n    DesktopWidgetLayer {}")
 
 # Задача 007: уменьшать отступ только у флага, сохраняя остальные виджеты.

@@ -27,6 +27,7 @@ let
     cp ${./DisplayBrightness.qml} "$out/Modules/Settings/DisplayBrightness.qml"
     cp -r ${./flags} "$out/assets/flags"
     cp ${./ClipboardDetail.qml} "$out/Modals/Clipboard/ClipboardDetail.qml"
+    cp ${./KeybindReference.js} "$out/Modals/KeybindReference.js"
     python3 ${./dms-center-patch.py} "$out"
     python3 ${./dms-appearance-patch.py} "$out"
   '';
