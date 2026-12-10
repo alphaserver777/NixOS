@@ -61,6 +61,9 @@ replace(keybinds_content, "            property var rawBinds: KeybindsService.ch
 """)
 replace(keybinds_content, '            property var categories: generateCategories("")',
         '            property var categories: generateCategories(searchField.text)')
+replace(keybinds_content, """                const lowerQuery = query ? query.toLowerCase().trim() : "";
+                const lowerQueryWords = query.split(/\\s+/);""",
+        r"                const lowerQueryWords = query.toLowerCase().trim().split(/\s+/);")
 replace(keybinds_content, """            Row {
                 id: rowLayout""", """            StyledText {
                 visible: searchField.text.trim().length > 0 && mainFlickable.categoryKeys.length === 0
