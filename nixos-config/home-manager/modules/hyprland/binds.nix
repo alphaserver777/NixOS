@@ -105,6 +105,10 @@ in
       "$mainMod SHIFT, S, movetoworkspace, special:magic"
     ];
 
+    bindd = [
+      "$mainMod, F1, Памятка сочетаний клавиш, exec, cosmic-dms ipc hypr toggleBinds"
+    ];
+
     # Move/resize windows with mainMod + LMB/RMB and dragging
     bindm = [
       "$mainMod, mouse:272, movewindow"
