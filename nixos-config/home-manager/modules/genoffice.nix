@@ -20,6 +20,9 @@ in
 lib.mkIf (builtins.elem hostname [ "x-disk" "Huawei" "main" ]) {
   home.packages = [ genoffice ];
 
+  # GenOffice создаёт здесь ссылку на запуск из AppImage без среды Nix.
+  home.file.".local/bin/genoffice".source = "${genoffice}/bin/genoffice";
+
   # Сохраняем изменяемый mimeapps.list и назначения для остальных форматов.
   home.activation.genofficeDefaults = lib.hm.dag.entryAfter [ "doubleCommanderDefault" ] ''
     run ${pkgs.xdg-utils}/bin/xdg-mime default genoffice.desktop ${lib.escapeShellArgs officeTypes}
