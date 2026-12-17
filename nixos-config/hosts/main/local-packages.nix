@@ -29,7 +29,6 @@ in
     discord
 
     # Office Suites
-    libreoffice
     drawio
     xournalpp
     openboard-compatible

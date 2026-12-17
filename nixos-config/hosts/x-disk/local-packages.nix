@@ -22,7 +22,6 @@ in
     wireshark
 
     # Office Suites
-    libreoffice
     drawio
     flameshot
 
