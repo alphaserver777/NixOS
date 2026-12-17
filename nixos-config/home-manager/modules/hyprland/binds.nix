@@ -43,7 +43,7 @@ in
       "$mainMod,       E, exec, $fileManager"
       "$mainMod,       G, exec, google-chrome-stable --ozone-platform=wayland --disable-gpu"
       "$mainMod,       C, exec, telegram-desktop"
-      "$mainMod,       A, exec, amnezia-vpn"
+      "$mainMod,       A, exec, AmneziaVPN"
       "$mainMod,       F, togglefloating,"
       "$mainMod,       P, pin,"
       "$mainMod,       J, layoutmsg, orientationcycle left top right bottom"

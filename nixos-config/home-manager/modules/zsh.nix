@@ -8,10 +8,11 @@
     shellAliases =
       let
       flakeDir = "~/flake";
+        nixosDir = lib.escapeShellArg "${config.home.homeDirectory}/Nixos/nixos-config";
     in
     {
-      nrs = "sudo nixos-rebuild switch --flake .#$(hostname)";
-      nrsx = "sudo env NIXOS_SECRETS_PATH=/home/admsys/Nixos/nixos-config/secrets.nix nixos-rebuild switch --flake /home/admsys/Nixos/nixos-config#$(hostname) --impure";
+      nrs = "nix flake update nixpkgs-amnezia && sudo nixos-rebuild switch --flake .#$(hostname)";
+      nrsx = "nix flake update nixpkgs-amnezia --flake ${nixosDir} && sudo env NIXOS_SECRETS_PATH=${nixosDir}/secrets.nix nixos-rebuild switch --flake ${nixosDir}#$(hostname) --impure";
       upd = "ip a";
       hms = "home-manager switch --flake ~/Nixos/nixos-config/#admsys";
       pkgs = "nvim ${flakeDir}/nixos/packages.nix";

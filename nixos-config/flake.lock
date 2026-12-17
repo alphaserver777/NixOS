@@ -175,6 +175,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-amnezia": {
+      "locked": {
+        "lastModified": 1797333387,
+        "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-chatgpt": {
       "locked": {
         "lastModified": 1793110635,
@@ -271,6 +287,7 @@
       "inputs": {
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
+        "nixpkgs-amnezia": "nixpkgs-amnezia",
         "nixpkgs-chatgpt": "nixpkgs-chatgpt",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "opencode": "opencode",
