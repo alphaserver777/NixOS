@@ -78,8 +78,10 @@
   };
 
   in {
-    packages.${system}.harness-agent =
-      nixpkgs.legacyPackages.${system}.writeShellApplication {
+    packages.${system} = {
+      genoffice = nixpkgs.legacyPackages.${system}.callPackage ./packages/genoffice.nix { };
+
+      harness-agent = nixpkgs.legacyPackages.${system}.writeShellApplication {
         name = "harness-agent";
         runtimeInputs = [ nixpkgs.legacyPackages.${system}.nodejs_22 ];
         text = ''
@@ -97,6 +99,7 @@
           '
         '';
       };
+    };
 
     apps.${system}.harness-agent = {
       type = "app";
